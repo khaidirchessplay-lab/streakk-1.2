@@ -284,7 +284,7 @@ $('#s_save').onclick=async()=>{const p=$('#s_pw').value;if(p.length<4){notify('P
     const now=new Date().toISOString();
     S.friends.forEach(f=>{const k=f.last+'|'+f.streak;if(S.snap[f.id]!==k){if(S.snap[f.id]!==undefined)S.log.push({t:now,n:f.name,s:f.streak,e:isLit(f)?'hidup':'berubah'});S.snap[f.id]=k}});
     S.log=S.log.slice(-300);
-    const friends=S.friends.map(f=>({name:f.name,streak:f.streak,last:f.last||'',lit:isLit(f)?1:0}));
+    const friends=S.friends.map(f=>({name:f.name,streak:f.streak,last:f.last||'',lit:isLit(f)?1:0,href:f.href||''}));
     const unsent=S.log.filter(x=>!x.d);
     const sig=JSON.stringify([friends,S.tt,unsent.length]);
     if(!force&&sig===lastSig)return;
@@ -301,7 +301,7 @@ $('#s_save').onclick=async()=>{const p=$('#s_pw').value;if(p.length<4){notify('P
   $('#gs_load').onclick=async()=>{
     if(!S.gs){notify('Sheet','Isi URL Apps Script dahulu');return}
     try{const r=await post({action:'load'});
-      if(r.ok&&r.friends){S.friends=r.friends.map((f,i)=>({id:Date.now()+i,name:f.name,streak:+f.streak||0,last:f.last||null}));if(r.tt)S.tt=r.tt;S.snap={};save();render();notify('Dipulihkan',S.friends.length+' chat dari Sheet')}
+      if(r.ok&&r.friends){S.friends=r.friends.map((f,i)=>({id:Date.now()+i,name:f.name,streak:+f.streak||0,last:f.last||null,href:f.href||null}));if(r.tt)S.tt=r.tt;S.snap={};save();render();notify('Dipulihkan',S.friends.length+' chat dari Sheet')}
       else notify('Gagal',r.err||'?')}
     catch(e){notify('Gagal','Tidak dapat sambung ke Sheet')}
   };

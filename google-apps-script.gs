@@ -11,12 +11,12 @@ function sh(n, head) {
 function doPost(e) {
   const d = JSON.parse(e.postData.contents);
   if (d.token !== TOKEN) return out({ ok: false, err: 'token salah' });
-  const F = sh('Friends', ['Nama', 'Streak', 'Last', 'Hidup']);
+  const F = sh('Friends', ['Nama', 'Streak', 'Last', 'Hidup', 'Href']);
   if (d.action === 'sync') {
-    F.clearContents(); F.appendRow(['Nama', 'Streak', 'Last', 'Hidup']);
+    F.clearContents(); F.appendRow(['Nama', 'Streak', 'Last', 'Hidup', 'Href']);
     if (d.friends.length) {
-      const r = d.friends.map(f => [f.name, f.streak, f.last, f.lit]);
-      F.getRange(2, 1, r.length, 4).setNumberFormat('@').setValues(r);
+      const r = d.friends.map(f => [f.name, f.streak, f.last, f.lit, f.href || '']);
+      F.getRange(2, 1, r.length, 5).setNumberFormat('@').setValues(r);
     }
     const A = sh('Akaun', ['Kunci', 'Nilai']);
     A.clearContents();
@@ -28,7 +28,7 @@ function doPost(e) {
   if (d.action === 'load') {
     const v = F.getDataRange().getValues().slice(1).filter(r => r[0]);
     const A = SpreadsheetApp.getActive().getSheetByName('Akaun');
-    return out({ ok: true, tt: A ? A.getRange('B2').getValue() : '', friends: v.map(r => ({ name: String(r[0]), streak: r[1], last: String(r[2]) })) });
+    return out({ ok: true, tt: A ? A.getRange('B2').getValue() : '', friends: v.map(r => ({ name: String(r[0]), streak: r[1], last: String(r[2]), href: String(r[4] || '') })) });
   }
   return out({ ok: false, err: 'action tidak dikenali' });
 }
