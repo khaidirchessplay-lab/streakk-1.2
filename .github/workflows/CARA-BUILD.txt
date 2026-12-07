@@ -1,0 +1,25 @@
+1. Buat akaun GitHub, buat repo baharu (private OK).
+2. Upload SEMUA fail dalam folder ini (termasuk folder .github).
+3. Tab Actions > "Build APK" > Run workflow (tunggu ~5 minit).
+4. Buka run yang siap > Artifacts > muat turun StreakGuard-APK > buka zip > pasang app-debug.apk di Android.
+   (Benarkan "Install unknown apps" jika diminta.)
+5. Buka app, tekan Benarkan notifikasi. Tetapan bateri: set app ke "Unrestricted" supaya notifikasi tak disekat.
+
+--- TAMBAHAN v1.1 ---
+6. Google Sheet: buat Sheet baharu > Extensions > Apps Script > tampal google-apps-script.gs, tukar TOKEN > Deploy sebagai Web app (Anyone). Salin URL /exec + token ke app (⚙️ Tetapan) > Sync.
+7. Bot: tekan "Log masuk TikTok" (sekali sahaja, sesi disimpan) > tutup > tekan "Hantar semua". Nama chat dalam app mesti SAMA dengan nama paparan di TikTok.
+8. Berhenti bot: tutup tetingkap TikTok.
+
+--- v1.2 ---
+9. "🔍 Imbas streak": app baca senarai chat TikTok, simpan hanya yang ada streak + link chat. Selepas itu "🤖 Hantar semua" buka link satu-satu dan taip mesej.
+10. Auto-hantar: hidupkan di Tetapan, pilih jam. Notifikasi pada jam itu membuka app (buka kunci sekali) dan bot jalan sendiri. App tidak boleh jalan jika telefon dimatikan.
+
+--- v1.3: AUTO STREAK (GitHub Actions, jalan tanpa telefon) ---
+Syarat: Google Sheet sudah disambung & sudah "Imbas streak" + Sync dari app (supaya Sheet ada link chat).
+1. Kemas kini skrip Apps Script dengan google-apps-script.gs terbaru, Deploy > Manage deployments > New version.
+2. Dalam browser PC, log masuk tiktok.com, guna sambungan "Cookie-Editor" > Export > JSON.
+3. GitHub repo > Settings > Secrets and variables > Actions > New repository secret:
+   APPS_URL (URL /exec), APPS_TOKEN (token skrip), TIKTOK_COOKIES (tampal JSON cookie).
+   (Pilihan) tab Variables: MSG = mesej yang dihantar.
+4. Tab Actions > "Auto Streak (main)" > Run workflow untuk cuba. Selepas itu ia jalan sendiri 8 malam & 11 malam (waktu Malaysia).
+5. Jika sesi tamat, run akan gagal & GitHub emel anda: ulang langkah 2-3. Jangan kongsi cookie dengan sesiapa.
