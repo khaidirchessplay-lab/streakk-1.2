@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Streak Guard</title>
+<style>
+:root{--bg:#f6f6f8;--card:#fff;--tx:#14141a;--mut:#6b6b78;--red:#fe2c55;--cy:#25f4ee;--ok:#18b86b;--bd:#e4e4ea;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0b10;--card:#16161e;--tx:#f3f3f7;--mut:#9a9aa8;--bd:#262632}}
+:root[data-theme="dark"]{--bg:#0b0b10;--card:#16161e;--tx:#f3f3f7;--mut:#9a9aa8;--bd:#262632}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:480px;margin:0 auto;padding:16px}
+.logo{width:44px;height:44px;border-radius:12px;background:#000;display:grid;place-items:center;font-size:24px;font-weight:800;color:#fff;text-shadow:-2px -1px 0 var(--cy),2px 1px 0 var(--red)}
+.row{display:flex;align-items:center;gap:10px}.sp{flex:1}
+h1{font-size:20px;margin:0}h2{font-size:14px;margin:22px 0 8px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px}
+.hero{margin-top:14px;background:linear-gradient(135deg,#1a1a24,#000);color:#fff;border:0}
+.big{font-size:34px;font-weight:800;letter-spacing:-.02em}.sub{color:#b9b9c6;font-size:13px}
+.bar{height:8px;background:#ffffff22;border-radius:99px;margin-top:12px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cy),var(--red));width:0;transition:width .4s}
+.urgent .big{color:var(--red)}
+.item{display:flex;align-items:center;gap:10px;padding:12px;margin-bottom:8px}
+.av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--cy),var(--red));display:grid;place-items:center;color:#000;font-weight:800}
+.nm{font-weight:650}.st{font-size:12px;color:var(--mut)}
+button,.btn,input,select{font:inherit}
+button,.btn{border:0;border-radius:12px;padding:9px 12px;background:var(--bd);color:var(--tx);cursor:pointer;text-decoration:none;display:inline-block}
+.pri{background:var(--red);color:#fff;font-weight:650}.ok{background:var(--ok);color:#fff}
+input,select{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+.ghost{background:transparent;color:var(--mut)}
+.lit{opacity:.85}.tag{font-size:11px;padding:2px 8px;border-radius:99px;background:#18b86b22;color:var(--ok)}
+.ban{position:sticky;top:0;z-index:5;background:var(--red);color:#fff;padding:10px 14px;border-radius:12px;margin-bottom:10px;display:none;font-weight:650}
+.sheet{display:none;margin-top:14px}.sheet label{display:block;margin:12px 0 4px;font-size:13px;color:var(--mut)}
+#login{min-height:90vh;display:grid;align-content:center;gap:12px;text-align:center}
+#login .logo{margin:0 auto;width:72px;height:72px;font-size:40px;border-radius:20px}
+.err{color:var(--red);min-height:18px;font-size:13px}
+.note{font-size:12px;color:var(--mut);margin-top:8px;line-height:1.45}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div id="login">
+  <div class="logo">♪</div>
+  <h1>Streak Guard</h1>
+  <div class="sub" style="color:var(--mut)">Kunci aplikasi · masuk dahulu</div>
+  <input id="lu" placeholder="Username" autocomplete="username" autocapitalize="none">
+  <input id="lp" type="password" placeholder="Password" autocomplete="current-password">
+  <div class="err" id="le"></div>
+  <button class="pri" id="lb">Masuk</button>
+</div>
+
+<div id="app" style="display:none">
+  <div class="row">
+    <div class="logo">♪</div>
+    <div><h1>Streak Guard</h1><div class="st" id="date"></div></div>
+    <div class="sp"></div>
+    <button id="gear" title="Tetapan">⚙️</button>
+    <button id="lock" title="Kunci">🔒</button>
+  </div>
+
+  <div class="ban" id="ban"></div>
+
+  <div class="card hero" id="hero">
+    <div class="sub">Masa tinggal sebelum 11.59 malam</div>
+    <div class="big" id="cd">--:--:--</div>
+    <div class="sub" id="sum"></div>
+    <div class="bar"><i id="pb"></i></div>
+  </div>
+
+  <div class="card" style="margin-top:10px">
+    <div class="row"><button id="tt_login">🔑 Log masuk TikTok</button><button id="tt_scan">🔍 Imbas streak</button><button class="pri" id="bot_go">🤖 Hantar semua</button></div>
+    <div class="note" id="bot_st">Log masuk TikTok sekali, kemudian tekan Hantar semua. Bot hantar mesej kepada chat yang belum hidup sahaja.</div>
+  </div>
+
+  <div class="sheet card" id="set">
+    <b>Tetapan</b>
+    <label>Mula ingatkan pada jam</label>
+    <input type="time" id="s_start">
+    <label>Bunyi notifikasi</label>
+    <select id="s_sound">
+      <option value="crown">👑 Crown</option><option value="ding">Ding</option>
+      <option value="alarm">Alarm</option><option value="chime">Chime</option>
+      <option value="custom">Fail sendiri…</option>
+    </select>
+    <label>Volume</label>
+    <input type="range" id="s_vol" min="0.1" max="1" step="0.05">
+    <label>Muat naik bunyi sendiri (maks 1.5 MB)</label>
+    <input type="file" id="s_file" accept="audio/*">
+    <div class="row" style="margin-top:12px"><button id="s_test">▶ Cuba bunyi</button><button id="s_perm" class="pri">Benarkan notifikasi</button></div>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" id="s_hide" style="width:auto"> Sembunyikan chat yang sudah hidup</label>
+    <label>Tukar password (username kekal)</label>
+    <input type="password" id="s_pw" placeholder="Password baharu">
+    <button id="s_save" style="margin-top:8px">Simpan password</button>
+    <label>Username TikTok anda</label><input id="s_tt" placeholder="@username">
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="s_auto" style="width:auto"> Auto-hantar setiap hari pada:</label><input type="time" id="s_autoat">
+    <label>Mesej auto bot</label><input id="s_msg" placeholder="👑">
+    <label>URL Google Apps Script (Web App)</label><input id="s_gs" placeholder="https://script.google.com/macros/s/.../exec">
+    <label>Token rahsia Sheet</label><input id="s_tok" placeholder="sama seperti dalam skrip">
+    <div class="row" style="margin-top:8px"><button id="gs_sync">☁️ Sync</button><button id="gs_load">⬇️ Pulihkan</button></div>
+    <div class="note" id="gs_st">Belum disambung</div>
+    <div class="note">Penting: aplikasi hanya boleh berbunyi dan menghantar notifikasi semasa halaman ini terbuka (boleh di latar). Untuk push yang betul-betul masuk ketika telefon dikunci, guna juga bot Telegram tadi.</div>
+  </div>
+
+  <h2>Belum hidup 🔥</h2>
+  <div id="pending"></div>
+
+  <div class="row"><h2 style="margin-bottom:8px">Sudah hidup ✅</h2><div class="sp"></div><button class="ghost" id="tg"></button></div>
+  <div id="done"></div>
+
+  <h2>Tambah chat</h2>
+  <div class="row"><input id="nn" placeholder="Nama kawan"><button class="pri" id="add">Tambah</button></div>
+  <div class="note">TikTok tidak menyediakan API rasmi untuk baca streak atau hantar mesej, jadi tekan “Hidup” sendiri selepas hantar. Butang 👑 menyalin emoji dan membuka mesej TikTok untuk anda tampal dan hantar.</div>
+</div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let S=LS.get('sg2',{friends:[],start:'22:00',sound:'crown',vol:.8,hide:true,custom:null,cred:null});
+const save=()=>LS.set('sg2',S);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ymd=d=>d.toLocaleDateString('en-CA');
+const today=()=>ymd(new Date());
+const yest=()=>{const d=new Date();d.setDate(d.getDate()-1);return ymd(d)};
+let showLit=false,logged=false,lastAlert=0,ac=null;
+
+async function sha(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return 'p:'+btoa(s)}}
+async function initCred(){if(!S.cred){S.cred={u:'khai',h:await sha('khai:1234')};save()}}
+
+async function login(){
+  await initCred();
+  const u=$('#lu').value.trim().toLowerCase(),p=$('#lp').value;
+  if(u===S.cred.u&&await sha(u+':'+p)===S.cred.h){logged=true;try{sessionStorage.setItem('in','1')}catch(e){};$('#lp').value='';enter()}
+  else $('#le').textContent='Username atau password salah';
+}
+function enter(){$('#login').style.display='none';$('#app').style.display='block';fillSet();render();tick()}
+function lock(){logged=false;try{sessionStorage.removeItem('in')}catch(e){};$('#app').style.display='none';$('#login').style.display='grid'}
+
+function normalize(){
+  const y=yest(),t=today();let ch=false;
+  S.friends.forEach(f=>{if(f.last&&f.last<y&&f.streak>0){f.streak=0;ch=true}});
+  if(ch)save();
+}
+const isLit=f=>f.last===today();
+
+function sound(kind){
+  kind=kind||S.sound;
+  if(kind==='custom'&&S.custom){try{const a=new Audio(S.custom);a.volume=S.vol;a.play()}catch(e){};return}
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume();
+    const seq={ding:[[880,.2]],alarm:[[900,.2],[650,.2],[900,.2],[650,.2],[900,.3]],chime:[[523,.2],[659,.2],[784,.4]],crown:[[392,.12],[523,.12],[659,.12],[784,.12],[1047,.45]]};
+    let t=ac.currentTime;
+    (seq[kind]||seq.ding).forEach(([f,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(S.vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d);t+=d});
+  }catch(e){}
+  try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
+}
+function notify(title,body){
+  try{if('Notification' in window&&Notification.permission==='granted')new Notification(title,{body})}catch(e){}
+  const b=$('#ban');b.textContent=title+' · '+body;b.style.display='block';setTimeout(()=>b.style.display='none',8000);
+}
+
+function render(){
+  normalize();
+  const p=S.friends.filter(f=>!isLit(f)),d=S.friends.filter(isLit);
+  const row=(f,lit)=>`<div class="card item ${lit?'lit':''}"><div class="av">${esc(f.name[0]||'?').toUpperCase()}</div>
+   <div class="sp"><div class="nm">${esc(f.name)} ${lit?'<span class="tag">hidup</span>':''}</div><div class="st">🔥 ${f.streak} hari</div></div>
+   ${lit?`<button data-a="undo" data-i="${f.id}">↩</button>`:`<a class="btn" data-a="crown" href="https://www.tiktok.com/messages" target="_blank" rel="noopener noreferrer">👑</a><button class="ok" data-a="lit" data-i="${f.id}">Hidup</button>`}
+   <button class="ghost" data-a="del" data-i="${f.id}">✕</button></div>`;
+  $('#pending').innerHTML=p.length?p.map(f=>row(f,0)).join(''):'<div class="card st">Semua sudah hidup 🎉</div>';
+  const hide=S.hide&&!showLit;
+  $('#done').innerHTML=hide?'':d.map(f=>row(f,1)).join('');
+  $('#tg').textContent=S.hide?(showLit?'Sembunyi':`Tunjuk (${d.length})`):'';
+  $('#tg').style.display=S.hide?'inline-block':'none';
+  const n=S.friends.length;
+  $('#sum').textContent=n?`${d.length} / ${n} sudah hidup · ${p.length} belum`:'Tambah chat untuk mula';
+  $('#pb').style.width=n?(d.length/n*100)+'%':'0';
+  $('#date').textContent=new Date().toLocaleDateString('ms-MY',{weekday:'long',day:'numeric',month:'long'});
+}
+
+function tick(){
+  if(!logged)return;
+  const now=new Date(),end=new Date();end.setHours(23,59,59,0);
+  let ms=Math.max(0,end-now),h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4),s=Math.floor(ms%6e4/1e3);
+  $('#cd').textContent=[h,m,s].map(x=>String(x).padStart(2,'0')).join(':');
+  const pend=S.friends.filter(f=>!isLit(f));
+  const [sh,sm]=S.start.split(':').map(Number),st=new Date();st.setHours(sh,sm,0,0);
+  const urgent=pend.length&&now>=st;
+  $('#hero').classList.toggle('urgent',!!urgent);
+  if(urgent&&Date.now()-lastAlert>10*60*1000){
+    lastAlert=Date.now();
+    notify('⏰ Streak belum hidup!',pend.map(f=>f.name).join(', ')+' — sisa '+h+'j '+m+'m');
+    sound();
+  }
+}
+setInterval(()=>{tick();if(logged&&new Date().getSeconds()===0)render()},1000);
+document.addEventListener('visibilitychange',()=>{if(logged)render()});
+
+$('#pending').addEventListener('click',act);$('#done').addEventListener('click',act);
+function act(e){
+  const el=e.target.closest('[data-a]');if(!el)return;
+  const a=el.dataset.a,f=S.friends.find(x=>String(x.id)===el.dataset.i);
+  if(a==='crown'){try{navigator.clipboard.writeText('👑')}catch(_){}return}
+  if(!f)return;
+  if(a==='lit'){f.prev=[f.streak,f.last];f.streak=(f.last===yest())?f.streak+1:1;f.last=today();save();render();
+    notify('🔥 Api hidup!',f.name+' · streak '+f.streak);sound('ding')}
+  if(a==='undo'&&f.prev){f.streak=f.prev[0];f.last=f.prev[1];f.prev=null;save();render()}
+  if(a==='del'&&confirmDel(f)){S.friends=S.friends.filter(x=>x!==f);save();render()}
+}
+let delArm=null;
+function confirmDel(f){if(delArm===f.id){delArm=null;return true}delArm=f.id;notify('Padam '+f.name+'?','Tekan ✕ sekali lagi untuk sahkan');setTimeout(()=>delArm=null,4000);return false}
+
+$('#add').onclick=()=>{const v=$('#nn').value.trim();if(!v)return;S.friends.push({id:Date.now(),name:v,streak:0,last:null});$('#nn').value='';save();render()};
+$('#nn').onkeydown=e=>{if(e.key==='Enter')$('#add').click()};
+$('#tg').onclick=()=>{showLit=!showLit;render()};
+$('#gear').onclick=()=>{const s=$('#set');s.style.display=s.style.display==='block'?'none':'block'};
+$('#lock').onclick=lock;
+$('#lb').onclick=login;$('#lp').onkeydown=e=>{if(e.key==='Enter')login()};
+
+function fillSet(){$('#s_start').value=S.start;$('#s_sound').value=S.sound;$('#s_vol').value=S.vol;$('#s_hide').checked=S.hide}
+$('#s_start').onchange=e=>{S.start=e.target.value||'22:00';save()};
+$('#s_sound').onchange=e=>{S.sound=e.target.value;save();sound()};
+$('#s_vol').oninput=e=>{S.vol=+e.target.value;save()};
+$('#s_hide').onchange=e=>{S.hide=e.target.checked;save();render()};
+$('#s_test').onclick=()=>sound();
+$('#s_perm').onclick=async()=>{try{const r=await Notification.requestPermission();notify('Notifikasi',r==='granted'?'Dibenarkan ✅':'Tidak dibenarkan')}catch(e){notify('Notifikasi','Pelayar ini tidak menyokong')}};
+$('#s_file').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>1.5e6){notify('Fail terlalu besar','Maks 1.5 MB');return}
+  const r=new FileReader();r.onload=()=>{S.custom=r.result;S.sound='custom';$('#s_sound').value='custom';save();sound()};r.readAsDataURL(f)};
+$('#s_save').onclick=async()=>{const p=$('#s_pw').value;if(p.length<4){notify('Password terlalu pendek','Minimum 4 aksara');return}
+  S.cred.h=await sha(S.cred.u+':'+p);save();$('#s_pw').value='';notify('Password disimpan','Digunakan pada log masuk seterusnya')};
+
+(async()=>{await initCred();try{if(sessionStorage.getItem('in')){logged=true;enter()}}catch(e){}})();
+</script>
+<script>
+/* Native bridge: jadual notifikasi tempatan (jalan walaupun app ditutup) */
+(function(){
+  const LN=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;
+  if(!LN)return;
+  let timer=null,nid=1;
+  async function sched(){
+    try{
+      await LN.requestPermissions();
+      const p=await LN.getPending();
+      if(p.notifications.length)await LN.cancel({notifications:p.notifications});
+      const pend=S.friends.filter(f=>!isLit(f)).map(f=>f.name);
+      if(!S.friends.length)return;
+      const [sh,sm]=S.start.split(':').map(Number);
+      const slots=[];let m=sh*60+sm;
+      while(m<=23*60+30){slots.push(m);m+=30}
+      slots.push(23*60+50);
+      const out=[],now=Date.now();
+      for(let d=0;d<3;d++){
+        if(d===0&&!pend.length)continue;
+        for(const s of slots){
+          const t=new Date();t.setDate(t.getDate()+d);t.setHours(Math.floor(s/60),s%60,0,0);
+          if(t.getTime()<=now)continue;
+          const last=s===23*60+50;
+          out.push({id:nid++,title:last?'🚨 10 minit lagi hangus!':'⏰ Streak belum hidup!',
+            body:(d===0&&pend.length?pend.join(', '):'Ada streak yang belum dihidupkan')+(last?' — hantar 👑 sekarang!':''),
+            schedule:{at:t,allowWhileIdle:true}});
+        }
+      }
+      if(S.auto){const [ah,am]=(S.autoAt||'20:00').split(':').map(Number);for(let d=0;d<3;d++){const t=new Date();t.setDate(t.getDate()+d);t.setHours(ah,am,0,0);if(t.getTime()>now)out.push({id:nid++,title:'🤖 Masa auto-hantar streak',body:'Ketik untuk buka app — bot akan hantar sendiri',schedule:{at:t,allowWhileIdle:true}})}}
+      if(out.length)await LN.schedule({notifications:out});
+    }catch(e){}
+  }
+  const _r=render;
+  render=function(){_r();clearTimeout(timer);timer=setTimeout(sched,800)};
+})();
+</script>
+
+<script>
+/* Bot TikTok (WebView) + sync Google Sheet */
+(function(){
+  S.tt=S.tt||'';S.msg=S.msg||'👑';S.gs=S.gs||'';S.tok=S.tok||'';S.log=S.log||[];S.snap=S.snap||{};
+  const IAB=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.InAppBrowser;
+  const bst=t=>{$('#bot_st').textContent=t};
+  [['s_tt','tt'],['s_msg','msg'],['s_gs','gs'],['s_tok','tok']].forEach(([i,k])=>{$('#'+i).value=S[k];$('#'+i).onchange=e=>{S[k]=e.target.value.trim();save()}});
+
+  /* ---------- Google Sheet ---------- */
+  let busy=false,lastSig='',sy=null;
+  async function post(b){const r=await fetch(S.gs,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:S.tok,...b})});return r.json()}
+  async function sync(force){
+    if(!S.gs||busy)return;
+    const now=new Date().toISOString();
+    S.friends.forEach(f=>{const k=f.last+'|'+f.streak;if(S.snap[f.id]!==k){if(S.snap[f.id]!==undefined)S.log.push({t:now,n:f.name,s:f.streak,e:isLit(f)?'hidup':'berubah'});S.snap[f.id]=k}});
+    S.log=S.log.slice(-300);
+    const friends=S.friends.map(f=>({name:f.name,streak:f.streak,last:f.last||'',lit:isLit(f)?1:0}));
+    const unsent=S.log.filter(x=>!x.d);
+    const sig=JSON.stringify([friends,S.tt,unsent.length]);
+    if(!force&&sig===lastSig)return;
+    busy=true;
+    try{const r=await post({action:'sync',tt:S.tt,friends,log:unsent});
+      if(r.ok){unsent.forEach(x=>x.d=1);lastSig=JSON.stringify([friends,S.tt,0]);save();$('#gs_st').textContent='Disync '+new Date().toLocaleTimeString()}
+      else $('#gs_st').textContent='Gagal: '+(r.err||'?')}
+    catch(e){$('#gs_st').textContent='Gagal sambung ke Sheet'}
+    busy=false;
+  }
+  const _r3=render;
+  render=function(){_r3();clearTimeout(sy);sy=setTimeout(()=>sync(),3000)};
+  $('#gs_sync').onclick=()=>sync(true);
+  $('#gs_load').onclick=async()=>{
+    if(!S.gs){notify('Sheet','Isi URL Apps Script dahulu');return}
+    try{const r=await post({action:'load'});
+      if(r.ok&&r.friends){S.friends=r.friends.map((f,i)=>({id:Date.now()+i,name:f.name,streak:+f.streak||0,last:f.last||null}));if(r.tt)S.tt=r.tt;S.snap={};save();render();notify('Dipulihkan',S.friends.length+' chat dari Sheet')}
+      else notify('Gagal',r.err||'?')}
+    catch(e){notify('Gagal','Tidak dapat sambung ke Sheet')}
+  };
+
+  /* ---------- Bot: skrip ini dijalankan DALAM halaman TikTok ---------- */
+  async function botMain(names,msg){
+    const say=o=>{try{window.mobileApp.postMessage({detail:o})}catch(e){}};
+    const sleep=ms=>new Promise(r=>setTimeout(r,ms)),rnd=(a,b)=>a+Math.random()*(b-a);
+    const norm=s=>(s||'').trim().toLowerCase();
+    /* Selector TikTok kerap berubah — laras di sini jika perlu */
+    const LIST='[data-e2e="chat-list-item"],[class*="LiChatListItem"],[class*="DivChatItem"]';
+    const BOX='[data-e2e="message-input-area"] [contenteditable],div[contenteditable="true"]';
+    const SEND='[data-e2e="message-send"]';
+    const items=()=>[...document.querySelectorAll(LIST)];
+    for(let i=0;i<24&&!items().length;i++)await sleep(500);
+    if(!items().length){say({t:'err',why:'Senarai chat tidak ditemui — log masuk TikTok dahulu, kemudian cuba lagi'});return}
+    for(let i=0;i<names.length;i++){
+      const n=names[i],q=norm(n);
+      const it=items().find(e=>norm(e.innerText.split('\n')[0])===q)||items().find(e=>norm(e.innerText).includes(q));
+      if(!it){say({t:'res',n,ok:0,why:'chat tidak ditemui',i:i+1,all:names.length});continue}
+      it.click();await sleep(rnd(1500,2500));
+      const b=document.querySelector(BOX);
+      if(!b){say({t:'res',n,ok:0,why:'kotak mesej tiada',i:i+1,all:names.length});continue}
+      b.focus();document.execCommand('insertText',false,msg);await sleep(600);
+      const s=document.querySelector(SEND);
+      if(s)s.click();else b.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',code:'Enter',keyCode:13,which:13,bubbles:true}));
+      say({t:'res',n,ok:1,i:i+1,all:names.length});
+      await sleep(rnd(5000,10000)); /* jeda rawak antara chat */
+    }
+    say({t:'done'});
+  }
+
+  function lit(f){f.prev=[f.streak,f.last];f.streak=(f.last===yest())?f.streak+1:1;f.last=today()}
+  $('#tt_login').onclick=()=>{
+    if(!IAB){notify('Bot','Hanya berfungsi dalam app Android');return}
+    IAB.openWebView({url:'https://www.tiktok.com/login',title:'Log masuk TikTok'});
+  };
+  $('#bot_go').onclick=async()=>{
+    if(!IAB){notify('Bot','Hanya berfungsi dalam app Android');return}
+    const pend=S.friends.filter(f=>!isLit(f));
+    if(!pend.length){notify('Bot','Semua sudah hidup 🎉');return}
+    const msg=S.msg||'👑';
+    if(!confirm('Hantar "'+msg+'" kepada '+pend.length+' chat? Tutup tetingkap TikTok untuk berhenti.'))return;
+    bst('Membuka TikTok…');
+    let started=false;const hs=[];
+    hs.push(await IAB.addListener('browserPageLoaded',()=>{
+      if(started)return;started=true;
+      setTimeout(()=>IAB.executeScript({code:'('+botMain.toString()+')('+JSON.stringify(pend.map(f=>f.name))+','+JSON.stringify(msg)+')'}),3000);
+    }));
+    hs.push(await IAB.addListener('messageFromWebview',e=>{
+      const d=e.detail||e;
+      if(d.t==='res'){
+        bst(d.i+'/'+d.all+' · '+d.n+(d.ok?' ✅':' ❌ '+d.why));
+        const f=S.friends.find(x=>x.name===d.n);
+        if(d.ok&&f){lit(f);S.log.push({t:new Date().toISOString(),n:f.name,s:f.streak,e:'bot-hantar'});save();render()}
+      }else if(d.t==='err'){bst(d.why);notify('Bot berhenti',d.why)}
+      else if(d.t==='done'){bst('Siap ✅ (semak kalau ada ❌)');notify('Bot siap','Semak hasil dalam app');try{IAB.close()}catch(_){}}
+    }));
+    hs.push(await IAB.addListener('closeEvent',()=>{hs.forEach(h=>h.remove());render()}));
+    IAB.openWebView({url:'https://www.tiktok.com/messages',title:'TikTok Mesej'});
+  };
+})();
+</script>
+
+<script>
+/* v1.2: imbas streak, hantar ikut link, auto-run */
+(function(){
+  S.auto=!!S.auto;S.autoAt=S.autoAt||'20:00';S.lastAuto=S.lastAuto||'';
+  const IAB=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.InAppBrowser;
+  const bst=t=>{$('#bot_st').textContent=t},sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  $('#s_auto').checked=S.auto;$('#s_autoat').value=S.autoAt;
+  $('#s_auto').onchange=e=>{S.auto=e.target.checked;save()};
+  $('#s_autoat').onchange=e=>{S.autoAt=e.target.value||'20:00';save()};
+  const LIST='[data-e2e="chat-list-item"],[class*="LiChatListItem"],[class*="DivChatItem"]';
+
+  /* dijalankan dalam halaman TikTok: baca senarai chat yang ada streak */
+  async function scanMain(){
+    const say=o=>{try{window.mobileApp.postMessage({detail:o})}catch(e){}};
+    const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+    const items=()=>[...document.querySelectorAll('[data-e2e="chat-list-item"],[class*="LiChatListItem"],[class*="DivChatItem"]')];
+    for(let i=0;i<24&&!items().length;i++)await sleep(500);
+    if(!items().length){say({t:'err',why:'Senarai chat tidak ditemui — log masuk TikTok dahulu'});return}
+    const its=items().slice(0,80),out=[];
+    for(const it of its){
+      const txt=it.innerText||'',name=txt.split('\n')[0].trim();
+      const at=[...it.querySelectorAll('[aria-label],img[alt]')].map(e=>e.getAttribute('aria-label')||e.getAttribute('alt')||'').join(' ');
+      const all=txt+' '+at,m=all.match(/🔥\s*(\d+)|(\d+)\s*🔥|streak\D{0,12}(\d+)/i);
+      if(!m)continue;
+      const exp=/⏳|⌛|hourglass/i.test(all);
+      it.click();await sleep(900);
+      out.push({name,streak:+(m[1]||m[2]||m[3]),exp,href:location.href});
+    }
+    say({t:'scan',list:out,seen:its.length});
+  }
+  /* dijalankan dalam halaman chat: taip + hantar */
+  async function sendOne(msg){
+    const say=o=>{try{window.mobileApp.postMessage({detail:o})}catch(e){}};
+    const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+    const BOX='[data-e2e="message-input-area"] [contenteditable],div[contenteditable="true"]';
+    let b=null;for(let i=0;i<24&&!(b=document.querySelector(BOX));i++)await sleep(500);
+    if(!b){say({t:'sent',ok:0});return}
+    b.focus();document.execCommand('insertText',false,msg);await sleep(700);
+    const s=document.querySelector('[data-e2e="message-send"]');
+    if(s)s.click();else b.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',code:'Enter',keyCode:13,which:13,bubbles:true}));
+    await sleep(800);say({t:'sent',ok:1});
+  }
+
+  /* ---- Imbas ---- */
+  $('#tt_scan').onclick=async()=>{
+    if(!IAB){notify('Imbas','Hanya berfungsi dalam app Android');return}
+    bst('Mengimbas chat…');const hs=[];let go=false;
+    hs.push(await IAB.addListener('browserPageLoaded',()=>{if(go)return;go=true;setTimeout(()=>IAB.executeScript({code:'('+scanMain.toString()+')()'}),3000)}));
+    hs.push(await IAB.addListener('messageFromWebview',e=>{
+      const d=e.detail||e;
+      if(d.t==='err'){bst(d.why);notify('Imbas gagal',d.why)}
+      if(d.t==='scan'){
+        if(!d.list.length){bst('Diimbas '+d.seen+' chat, tiada streak dikesan (selector mungkin perlu dilaras)')}
+        else{
+          S.friends=d.list.map((x,i)=>{const o=S.friends.find(f=>f.name===x.name);
+            return{id:o?o.id:Date.now()+i,name:x.name,streak:x.streak,last:x.exp?yest():today(),href:x.href}});
+          save();render();bst(d.list.length+' chat ada streak (dari '+d.seen+')');
+        }
+        try{IAB.close()}catch(_){}
+      }
+    }));
+    hs.push(await IAB.addListener('closeEvent',()=>hs.forEach(h=>h.remove())));
+    IAB.openWebView({url:'https://www.tiktok.com/messages',title:'Imbas streak'});
+  };
+
+  /* ---- Hantar ikut link ---- */
+  let running=false,cur=null,selfClose=false,stopped=false,ls=null;
+  function litF(f){f.prev=[f.streak,f.last];f.streak=(f.last===yest())?f.streak+1:1;f.last=today()}
+  async function sendLinks(){
+    if(running)return;
+    const list=S.friends.filter(f=>!isLit(f)&&f.href),msg=S.msg||'👑';
+    if(!list.length)return;
+    running=true;stopped=false;
+    if(!ls){ls=[
+      await IAB.addListener('browserPageLoaded',()=>{if(cur&&!cur.go){cur.go=true;setTimeout(()=>IAB.executeScript({code:'('+sendOne.toString()+')('+JSON.stringify(msg)+')'}),2500)}}),
+      await IAB.addListener('messageFromWebview',async e=>{const d=e.detail||e;
+        if(d.t==='sent'&&cur){if(d.ok){litF(cur.f);S.log.push({t:new Date().toISOString(),n:cur.f.name,s:cur.f.streak,e:'bot-link'});save();render()}
+          cur.ok=d.ok;selfClose=true;try{await IAB.close()}catch(_){}cur.fin()}}),
+      await IAB.addListener('closeEvent',()=>{if(!selfClose){stopped=true;if(cur)cur.fin()}selfClose=false})]}
+    for(let i=0;i<list.length&&!stopped;i++){
+      const f=list[i];bst((i+1)+'/'+list.length+' · '+f.name+'…');
+      await new Promise(res=>{let d=0;const fin=()=>{if(!d){d=1;res()}};cur={f,go:false,fin};
+        IAB.openWebView({url:f.href,title:f.name});setTimeout(()=>{if(!d){selfClose=true;try{IAB.close()}catch(_){}fin()}},40000)});
+      bst((i+1)+'/'+list.length+' · '+f.name+(cur.ok?' ✅':' ❌'));cur=null;
+      await sleep(5000+Math.random()*5000);
+    }
+    running=false;cur=null;render();
+    notify(stopped?'Bot dihentikan':'Bot siap','Semak hasil dalam app');
+  }
+  const oldGo=$('#bot_go').onclick;
+  $('#bot_go').onclick=()=>{
+    if(IAB&&S.friends.some(f=>!isLit(f)&&f.href)){
+      if(confirm('Hantar "'+(S.msg||'👑')+'" ikut link kepada '+S.friends.filter(f=>!isLit(f)&&f.href).length+' chat? Tutup tetingkap TikTok untuk berhenti.'))sendLinks();
+    }else oldGo&&oldGo();
+  };
+
+  /* ---- Auto-run (app perlu dibuka/dibuka kunci; notifikasi jadual membuka app) ---- */
+  function autoCheck(){
+    if(!IAB||!S.auto||!logged||running||S.lastAuto===today())return;
+    const [h,m]=S.autoAt.split(':').map(Number),t=new Date();t.setHours(h,m,0,0);
+    if(new Date()<t||!S.friends.some(f=>!isLit(f)&&f.href))return;
+    S.lastAuto=today();save();sendLinks();
+  }
+  setInterval(autoCheck,20000);
+})();
+</script>
+
+</body>
+</html>

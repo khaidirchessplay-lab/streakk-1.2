@@ -1,0 +1,2 @@
+{"appId":"com.khai.streakguard","appName":"Streak Guard","webDir":"www",
+"plugins":{"LocalNotifications":{"smallIcon":"ic_launcher","iconColor":"#fe2c55"},"CapacitorHttp":{"enabled":true}}}
