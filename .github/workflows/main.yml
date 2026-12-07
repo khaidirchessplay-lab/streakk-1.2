@@ -1,0 +1,23 @@
+name: Auto Streak (main)
+on:
+  schedule:
+    - cron: '0 12 * * *'
+    - cron: '0 15 * * *'
+  workflow_dispatch:
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: cd bot && npm install && npx playwright install --with-deps chromium
+      - run: cd bot && node run.js
+        env:
+          APPS_URL: ${{ secrets.APPS_URL }}
+          APPS_TOKEN: ${{ secrets.APPS_TOKEN }}
+          TIKTOK_COOKIES: ${{ secrets.TIKTOK_COOKIES }}
+          MSG: ${{ vars.MSG }}
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with: { name: skrin-ralat, path: bot/err-*.png, if-no-files-found: ignore }
